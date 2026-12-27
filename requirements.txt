@@ -1,0 +1,22 @@
+# Core Web Framework
+streamlit>=1.36.0,<2.0.0
+
+# Data & Numerical Computing
+pandas>=2.1.0,<3.0.0
+numpy>=1.26.0,<3.0.0
+scipy>=1.11.0,<2.0.0
+
+# Machine Learning
+scikit-learn>=1.4.0,<2.0.0
+joblib>=1.3.0,<2.0.0
+
+# Optional Boosting Library (install separately if unavailable on platform)
+# xgboost>=2.0.0,<3.0.0
+
+# Visualization
+plotly>=5.20.0,<6.0.0
+matplotlib>=3.8.0,<4.0.0
+seaborn>=0.13.0,<1.0.0
+
+# Testing
+pytest>=8.0.0,<9.0.0
