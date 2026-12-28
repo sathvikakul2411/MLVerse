@@ -36,6 +36,18 @@ def _set_active_dataset(ds, dataset_key: str) -> None:
     st.session_state["fi_selection_result"] = None
     st.session_state["fi_importance_result"] = None
     st.session_state["fi_comparison_result"] = None
+    st.session_state["clf_result"] = None
+    st.session_state["reg_result"] = None
+    st.session_state["reg_comparison"] = None
+    st.session_state["reg_curr_curve"] = None
+    st.session_state["reg_prev_curve"] = None
+    st.session_state["clu_result"] = None
+    st.session_state["dr_result"] = None
+    st.session_state["ens_result"] = None
+    st.session_state["hp_result"] = None
+    st.session_state["cmp_result"] = None
+    st.session_state["ovf_complex_res"] = None
+    st.session_state["ovf_lc_res"] = None
 
 
 def _render_source_loader() -> None:
@@ -156,7 +168,7 @@ def _render_visualizations(df, profile, target_col, selected_features) -> None:
                 fig = plot_histogram(df, chosen_col, bins=bins, color_col=color_opt, theme=theme)
             else:
                 fig = plot_categorical_distribution(df, chosen_col, theme=theme)
-            st.plotly_chart(fig, width="stretch")
+            st.plotly_chart(fig, width="stretch", key="eda_chart_dist")
             st.caption(
                 "**Why inspect distributions?** Skewed features can benefit from scaling or transformation, "
                 "while rare categories may need grouping or careful encoding."
@@ -175,7 +187,7 @@ def _render_visualizations(df, profile, target_col, selected_features) -> None:
             )
             fig = plot_correlation_heatmap(df, num_cols, method=method, theme=theme)
             if fig is not None:
-                st.plotly_chart(fig, width="stretch")
+                st.plotly_chart(fig, width="stretch", key="eda_chart_corr")
                 st.caption(
                     "**Why check correlations?** Strongly correlated input features introduce multicollinearity "
                     "for linear models and can dilute feature importance in tree ensembles. "
@@ -196,7 +208,7 @@ def _render_visualizations(df, profile, target_col, selected_features) -> None:
                 group_candidates.append(target_col)
             grp = c2.selectbox("Group by (optional)", options=group_candidates, key="eda_box_group")
             group_col = None if grp == "None" else grp
-            st.plotly_chart(plot_boxplot(df, box_col, group_col=group_col, theme=theme), width="stretch")
+            st.plotly_chart(plot_boxplot(df, box_col, group_col=group_col, theme=theme), width="stretch", key="eda_chart_box")
             st.caption(
                 "**Why box plots matter?** Outlier points outside whiskers strongly impact distance-based models "
                 "(KNN, SVM) and unregularized linear regression, making RobustScaler or inspection helpful."
@@ -208,7 +220,7 @@ def _render_visualizations(df, profile, target_col, selected_features) -> None:
             st.info("Select a target column in the **Target & Feature Selection** section above to analyze target distribution.")
         else:
             task = infer_task_type(df[target_col])
-            st.plotly_chart(plot_target_distribution(df, target_col, task, theme=theme), width="stretch")
+            st.plotly_chart(plot_target_distribution(df, target_col, task, theme=theme), width="stretch", key="eda_chart_target")
 
             if task == "classification":
                 vc = df[target_col].dropna().astype(str).value_counts()
@@ -247,7 +259,7 @@ def _render_visualizations(df, profile, target_col, selected_features) -> None:
             default_color = color_options.index(target_col) if target_col in color_options else 0
             c_choice = c3.selectbox("Color by", options=color_options, index=default_color, key="eda_scat_c")
             color_col = None if c_choice == "None" else c_choice
-            st.plotly_chart(plot_scatter(df, x_col, y_col, color_col=color_col, theme=theme), width="stretch")
+            st.plotly_chart(plot_scatter(df, x_col, y_col, color_col=color_col, theme=theme), width="stretch", key="eda_chart_scatter")
 
     with tab_miss:
         st.markdown("#### Missing Value Profile")
@@ -255,7 +267,7 @@ def _render_visualizations(df, profile, target_col, selected_features) -> None:
         if fig is None:
             st.success("This dataset has zero missing values!")
         else:
-            st.plotly_chart(fig, width="stretch")
+            st.plotly_chart(fig, width="stretch", key="eda_chart_missing")
             st.caption(
                 "**Note:** Missing values must be imputed using statistics computed only on training data "
                 "to prevent data leakage (implemented in Phase 2 Preprocessing Center)."
@@ -267,7 +279,7 @@ def render() -> None:
     render_page_header(
         title="Dataset Explorer",
         subtitle="Upload your own CSV or load a built-in dataset to inspect schema, quality, features, and visual patterns.",
-        badge="Phase 1 Ready",
+        badge="Data & Features",
     )
 
     with st.expander("📂 Load or Switch Dataset", expanded=(st.session_state.get("dataset") is None)):
@@ -315,6 +327,7 @@ def render() -> None:
                 theme=theme,
             ),
             width="stretch",
+            key="eda_chart_dtypes",
         )
     with col_flags:
         st.markdown("#### Automatic Quality Signals")

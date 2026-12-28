@@ -10,6 +10,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 from utils.constants import PALETTES
+from utils.theme import apply_plotly_theme
 
 
 def _template(theme: str) -> str:
@@ -48,7 +49,7 @@ def plot_missing_values(df: pd.DataFrame, theme: str = "dark") -> Optional[go.Fi
         height=max(300, 42 * len(plot_df) + 120),
     )
     fig.update_traces(textposition="outside")
-    return fig
+    return apply_plotly_theme(fig, theme)
 
 
 def plot_correlation_heatmap(
@@ -87,7 +88,7 @@ def plot_correlation_heatmap(
         margin=dict(l=20, r=20, t=50, b=20),
         xaxis_tickangle=-45,
     )
-    return fig
+    return apply_plotly_theme(fig, theme)
 
 
 def plot_histogram(
@@ -113,7 +114,7 @@ def plot_histogram(
         kwargs["color_discrete_sequence"] = [_accent(theme)]
     fig = px.histogram(**kwargs)
     fig.update_layout(margin=dict(l=20, r=20, t=50, b=20), height=420, bargap=0.05)
-    return fig
+    return apply_plotly_theme(fig, theme)
 
 
 def plot_boxplot(
@@ -137,7 +138,7 @@ def plot_boxplot(
         kwargs["color_discrete_sequence"] = [_accent(theme)]
     fig = px.box(**kwargs)
     fig.update_layout(margin=dict(l=20, r=20, t=50, b=20), height=400, showlegend=False)
-    return fig
+    return apply_plotly_theme(fig, theme)
 
 
 def plot_categorical_distribution(
@@ -168,7 +169,7 @@ def plot_categorical_distribution(
         height=400,
     )
     fig.update_traces(textposition="outside")
-    return fig
+    return apply_plotly_theme(fig, theme)
 
 
 def plot_target_distribution(
@@ -206,7 +207,7 @@ def plot_scatter(
         kwargs["color_discrete_sequence"] = [_accent(theme)]
     fig = px.scatter(**kwargs)
     fig.update_layout(margin=dict(l=20, r=20, t=50, b=20), height=440)
-    return fig
+    return apply_plotly_theme(fig, theme)
 
 
 def plot_dtype_breakdown(
@@ -243,4 +244,4 @@ def plot_dtype_breakdown(
         margin=dict(l=15, r=15, t=45, b=15),
         showlegend=False,
     )
-    return fig
+    return apply_plotly_theme(fig, theme)

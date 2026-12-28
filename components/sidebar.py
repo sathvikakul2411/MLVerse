@@ -31,7 +31,11 @@ def render_sidebar() -> str:
 
         # Theme switcher
         current_theme = st.session_state.get("theme", "dark")
-        is_light = st.toggle("Light Theme", value=(current_theme == "light"), key="theme_toggle_widget")
+        is_light = st.toggle(
+            "☀️ Light Theme" if current_theme == "light" else "🌙 Dark Theme (switch to Light)",
+            value=(current_theme == "light"),
+            key="theme_toggle_widget",
+        )
         st.session_state["theme"] = "light" if is_light else "dark"
 
         # Active dataset status card
@@ -94,6 +98,6 @@ def render_sidebar() -> str:
                     st.rerun()
 
         st.markdown("---")
-        st.caption("Phase 1 Active · Ready pages have no phase tag. (Px) indicates upcoming phase.")
+        st.caption(f"{APP_NAME} v{APP_VERSION} · All 19 workspace modules active.")
 
     return st.session_state.get("current_page", "home")

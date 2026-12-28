@@ -9,6 +9,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from utils.constants import PALETTES
+from utils.theme import apply_plotly_theme
 
 
 def _template(theme: str) -> str:
@@ -59,7 +60,7 @@ def plot_before_after_distribution(
     fig.update_xaxes(title_text="Raw Value", row=1, col=1)
     fig.update_xaxes(title_text="Transformed Value", row=1, col=2)
     fig.update_yaxes(title_text="Count", row=1, col=1)
-    return fig
+    return apply_plotly_theme(fig, theme)
 
 
 def plot_missing_before_after(
@@ -99,7 +100,7 @@ def plot_missing_before_after(
         yaxis_title="Missing Cells",
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
     )
-    return fig
+    return apply_plotly_theme(fig, theme)
 
 
 def plot_split_class_balance(
@@ -133,7 +134,7 @@ def plot_split_class_balance(
         margin=dict(l=20, r=20, t=50, b=30),
         legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
     )
-    return fig
+    return apply_plotly_theme(fig, theme)
 
 
 def plot_outlier_counts(outlier_summary_df: pd.DataFrame, theme: str = "dark") -> Optional[go.Figure]:
@@ -161,4 +162,4 @@ def plot_outlier_counts(outlier_summary_df: pd.DataFrame, theme: str = "dark") -
         height=max(300, 38 * len(df_sorted) + 120),
         margin=dict(l=20, r=20, t=50, b=20),
     )
-    return fig
+    return apply_plotly_theme(fig, theme)

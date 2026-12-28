@@ -19,7 +19,7 @@ def render() -> None:
     render_page_header(
         title="Welcome to MLVerse",
         subtitle=APP_TAGLINE,
-        badge="Phase 1 Foundation",
+        badge="v1.0.0 Release",
     )
 
     total_algos = sum(len(v) for v in ALGORITHM_CATALOG.values())
@@ -29,10 +29,10 @@ def render() -> None:
 
     render_kpi_row(
         [
-            ("Planned Algorithms", f"{total_algos}", "Across 5 ML categories"),
+            ("Algorithm Entries", f"{total_algos}", "Across 5 ML categories"),
             ("Built-in Datasets", f"{len(BUILTIN_DATASETS_INFO)}", "Classification, Regression, Clustering & CSV"),
-            ("Active Modules", f"{active_pages} / {len(NAVIGATION_ITEMS)}", "Phase 1 ready to explore"),
-            ("Experiments Logged", f"{len(experiments)}", "Session history unlocks in Phase 7"),
+            ("Active Modules", f"{active_pages} / {len(NAVIGATION_ITEMS)}", "All 8 phases implemented"),
+            ("Experiments Logged", f"{len(experiments)}", "Tracked in session history"),
         ]
     )
 
@@ -80,6 +80,18 @@ def render() -> None:
                 st.session_state["fi_selection_result"] = None
                 st.session_state["fi_importance_result"] = None
                 st.session_state["fi_comparison_result"] = None
+                st.session_state["clf_result"] = None
+                st.session_state["reg_result"] = None
+                st.session_state["reg_comparison"] = None
+                st.session_state["reg_curr_curve"] = None
+                st.session_state["reg_prev_curve"] = None
+                st.session_state["clu_result"] = None
+                st.session_state["dr_result"] = None
+                st.session_state["ens_result"] = None
+                st.session_state["hp_result"] = None
+                st.session_state["cmp_result"] = None
+                st.session_state["ovf_complex_res"] = None
+                st.session_state["ovf_lc_res"] = None
                 st.session_state["current_page"] = "dataset_explorer"
                 st.rerun()
 
@@ -111,17 +123,19 @@ def render() -> None:
     with c_exp:
         if not experiments:
             st.info(
-                "No model training experiments have been run yet. "
-                "Interactive model training arrives in **Phase 2 (Classification Playground)**, "
-                "and full experiment history/export arrives in **Phase 7**."
+                "No model training experiments have been logged yet in this session. "
+                "Train a model in **Classification**, **Regression**, **Clustering**, **Ensemble Learning**, "
+                "**Hyperparameter Analyzer**, or **Algorithm Comparison** to log results automatically."
             )
         else:
-            st.dataframe(experiments[-5:], width="stretch")
+            from core.experiment_manager import experiments_to_dataframe
+
+            st.dataframe(experiments_to_dataframe(experiments[-5:]), width="stretch", hide_index=True)
     with c_res:
         render_info_card(
-            "Phase 1 Learning Tip: Always Inspect Before Modeling",
+            "ML Best Practice: Always Inspect Before Modeling",
             "Before picking an algorithm, verify what each column actually represents. "
             "ID columns inflate overfitting, constant columns add zero information, and target leakage creates "
-            "deceptively high scores that fail in production.",
+            "deceptively high scores that fail in production. Explore every algorithm in the **ML Learning Center**.",
             icon="📚",
         )

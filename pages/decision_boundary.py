@@ -17,7 +17,7 @@ def render() -> None:
     render_page_header(
         title="Decision Boundary Explorer",
         subtitle="Visualize decision regions, boundaries, and misclassified points across classification algorithms.",
-        badge="Phase 4 Ready",
+        badge="Visual Explorer",
     )
 
     ds = st.session_state.get("dataset")
@@ -79,7 +79,7 @@ def render() -> None:
             grid_resolution=res_slider,
             theme=st.session_state.get("theme", "dark"),
         )
-        st.plotly_chart(fig, width="stretch")
+        st.plotly_chart(fig, width="stretch", key="db_page_chart_boundary")
         m1, m2, m3 = st.columns(3)
         m1.metric("2D Test Accuracy", f"{info['accuracy_2d']:.4f}")
         m2.metric("Misclassified Points", f"{info['misclassified']} / {info['n_test']}")

@@ -152,7 +152,7 @@ def render() -> None:
     render_page_header(
         title="Classification Playground",
         subtitle="Train, tune, evaluate, and visualize all 15 classification algorithms inside a leakage-free Pipeline.",
-        badge="Phase 4 Ready",
+        badge="Model Playground",
     )
 
     ds = st.session_state.get("dataset")
@@ -240,6 +240,20 @@ def render() -> None:
                     prep_config=_get_prep_config(),
                 )
                 st.session_state["clf_result"] = res
+                from core.experiment_manager import log_experiment
+
+                log_experiment(
+                    st.session_state,
+                    task="classification",
+                    dataset_name=ds.name,
+                    algorithm=res.algorithm,
+                    features=res.active_original_features,
+                    hyperparameters=res.params,
+                    metrics={"Accuracy": res.accuracy, "F1 (weighted)": res.f1_weighted, "Precision": res.precision_weighted, "Recall": res.recall_weighted},
+                    primary_metric="Accuracy",
+                    primary_score=res.accuracy,
+                    train_time_ms=res.train_time_ms,
+                )
             except Exception as exc:
                 st.session_state["clf_result"] = None
                 st.error(f"Training failed: {exc}")
@@ -251,6 +265,12 @@ def render() -> None:
 
     for w in res.warnings:
         st.warning(w)
+
+    if res.algorithm != selected_algo or set(res.feature_columns_in) != set(selected_features):
+        st.info(
+            f"Showing results from the last trained model (**{res.algorithm}**). "
+            f"Click **Train & Evaluate {selected_algo}** to refresh with your current selection."
+        )
 
     st.markdown("---")
 
@@ -288,6 +308,7 @@ def render() -> None:
         st.plotly_chart(
             plot_confusion_matrix(res.cm, res.class_labels, normalize=norm_cm, theme=theme),
             width="stretch",
+            key="clf_chart_cm",
         )
         st.caption("Diagonal cells represent correct predictions; off-diagonal cells reveal specific class confusions.")
 
@@ -300,9 +321,9 @@ def render() -> None:
         else:
             c1, c2 = st.columns(2)
             with c1:
-                st.plotly_chart(plot_roc_curves(res.roc_curves, res.roc_auc, theme=theme), width="stretch")
+                st.plotly_chart(plot_roc_curves(res.roc_curves, res.roc_auc, theme=theme), width="stretch", key="clf_chart_roc")
             with c2:
-                st.plotly_chart(plot_precision_recall_curves(res.pr_curves, theme=theme), width="stretch")
+                st.plotly_chart(plot_precision_recall_curves(res.pr_curves, theme=theme), width="stretch", key="clf_chart_pr")
 
     with tab_boundary:
         num_features = [c for c in res.active_original_features if detect_column_type(df[c]) == "numerical"]
@@ -335,7 +356,7 @@ def render() -> None:
                             y_feature=y_feat,
                             theme=theme,
                         )
-                        st.plotly_chart(fig_db, width="stretch")
+                        st.plotly_chart(fig_db, width="stretch", key="clf_chart_db_2d")
                         st.caption(
                             f"{info['note']} 2D Test Accuracy: **{info['accuracy_2d']:.4f}** "
                             f"({info['misclassified']} misclassified out of {info['n_test']})."
@@ -354,7 +375,7 @@ def render() -> None:
                     mode="pca",
                     theme=theme,
                 )
-                st.plotly_chart(fig_db, width="stretch")
+                st.plotly_chart(fig_db, width="stretch", key="clf_chart_db_pca")
                 st.warning(info["note"])
             except Exception as exc:
                 st.error(f"Could not render PCA decision boundary: {exc}")
@@ -374,6 +395,7 @@ def render() -> None:
                     theme=theme,
                 ),
                 width="stretch",
+                key="clf_chart_importance",
             )
             st.dataframe(res.importance_df, width="stretch", hide_index=True)
             st.caption(f"{res.importance_note} Feature importance does **not** imply causation.")

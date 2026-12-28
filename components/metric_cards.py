@@ -1,10 +1,46 @@
-"""Reusable metric cards, status badges, and styled headers for MLVerse."""
+"""Reusable metric cards, status badges, app header, and styled headers for MLVerse."""
 
 from __future__ import annotations
 
+import html
 from typing import List, Optional, Tuple
 
 import streamlit as st
+
+from utils.constants import APP_NAME, APP_VERSION, NAV_BY_ID
+
+
+def render_app_header(current_page: str, theme: str = "dark") -> None:
+    """Render a compact, theme-aware SaaS top bar with branding, route breadcrumb, and status pills."""
+    nav_item = NAV_BY_ID.get(current_page)
+    route_label = f"{nav_item['icon']} {nav_item['label']}" if nav_item else current_page
+    group_label = nav_item["group"] if nav_item else "Workspace"
+
+    active_ds = st.session_state.get("dataset")
+    if active_ds is not None:
+        ds_text = f"📊 {html.escape(str(active_ds.name))} ({active_ds.df.shape[0]:,}×{active_ds.df.shape[1]})"
+    else:
+        ds_text = "No dataset loaded"
+
+    theme_pill = "🌙 Dark" if theme != "light" else "☀️ Light"
+    st.markdown(
+        f"""
+        <div class="mlv-topbar">
+            <div class="mlv-topbar-left">
+                <span class="mlv-topbar-dot"></span>
+                <span class="mlv-topbar-brand">{html.escape(APP_NAME)}</span>
+                <span class="mlv-topbar-sep">/</span>
+                <span class="mlv-topbar-route">{html.escape(group_label)} · {html.escape(route_label)}</span>
+            </div>
+            <div class="mlv-topbar-right">
+                <span class="mlv-pill">{ds_text}</span>
+                <span class="mlv-pill">{theme_pill}</span>
+                <span class="mlv-pill mlv-pill-accent">v{html.escape(APP_VERSION)}</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_page_header(title: str, subtitle: str, badge: Optional[str] = None) -> None:

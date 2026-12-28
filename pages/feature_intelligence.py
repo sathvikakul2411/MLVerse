@@ -283,10 +283,11 @@ def _render_auto_selector_tab(
             theme=theme,
         ),
         width="stretch",
+        key="fi_chart_selector_scores",
     )
 
     if sel_res.cv_scores:
-        st.plotly_chart(plot_rfecv_curve(sel_res.cv_scores, theme=theme), width="stretch")
+        st.plotly_chart(plot_rfecv_curve(sel_res.cv_scores, theme=theme), width="stretch", key="fi_chart_rfecv")
 
     t1, t2 = st.tabs(["Mapped to Original Columns", "Transformed Feature Scores"])
     with t1:
@@ -364,6 +365,7 @@ def render_importance_section(
             theme=theme,
         ),
         width="stretch",
+        key="fi_chart_importance_orig",
     )
 
     tabs = ["Original Columns Ranking"]
@@ -395,6 +397,7 @@ def render_importance_section(
                     theme=theme,
                 ),
                 width="stretch",
+                key="fi_chart_importance_perm",
             )
             st.dataframe(imp_res.permutation_df, width="stretch", hide_index=True)
 
@@ -451,6 +454,7 @@ def _render_abc_experiment_tab(
     st.plotly_chart(
         plot_subset_comparison(comp_res.comparison_df, comp_res.primary_metric, theme=theme),
         width="stretch",
+        key="fi_chart_abc_comparison",
     )
     st.dataframe(comp_res.comparison_df, width="stretch", hide_index=True)
     st.caption(
@@ -467,7 +471,7 @@ def render() -> None:
             "Algorithm-specific feature recommendations, leakage-free Filter/Wrapper/Embedded selection, "
             "model-dependent importance, and A/B/C comparison experiments."
         ),
-        badge="Phase 3 Ready",
+        badge="Data & Features",
     )
 
     ds = st.session_state.get("dataset")

@@ -332,10 +332,6 @@ def evaluate_classification_model(
 
     min_train_cls = int(pd.Series(y_train).value_counts().min())
 
-    # Special guard: VotingClassifier soft voting requires predict_proba on all estimators
-    if algorithm == "Voting Classifier" and effective_params.get("voting", "soft") == "soft":
-        pass
-
     preprocessor = build_preprocessor(num_cols, cat_cols, bool_cols, eff_cfg)
     estimator = build_classifier(
         algorithm=algorithm,
@@ -354,7 +350,11 @@ def evaluate_classification_model(
     pred_ms = (time.perf_counter() - t1) * 1000.0
 
     y_proba: Optional[np.ndarray] = None
-    if hasattr(pipe, "predict_proba"):
+    if algorithm == "Voting Classifier" and str(effective_params.get("voting", "soft")) == "hard":
+        warnings.append(
+            "Hard voting does not produce probability estimates; ROC and Precision-Recall curves are skipped."
+        )
+    elif hasattr(pipe, "predict_proba"):
         try:
             y_proba = pipe.predict_proba(X_test[active_orig])
         except Exception:

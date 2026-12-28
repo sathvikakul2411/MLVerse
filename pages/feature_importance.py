@@ -15,7 +15,7 @@ def render() -> None:
     render_page_header(
         title="Feature Importance Explorer",
         subtitle="Inspect native linear coefficients, tree impurity importance, and held-out permutation importance mapped back to original columns.",
-        badge="Phase 3 Ready",
+        badge="Analysis & Labs",
     )
 
     ds = st.session_state.get("dataset")

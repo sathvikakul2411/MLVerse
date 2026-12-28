@@ -9,6 +9,7 @@ import plotly.graph_objects as go
 from plotly.subplots import make_subplots
 
 from utils.constants import PALETTES
+from utils.theme import apply_plotly_theme
 
 
 def _template(theme: str) -> str:
@@ -59,7 +60,7 @@ def plot_feature_importance_bar(
         height=max(320, 34 * len(plot_df) + 120),
         margin=dict(l=20, r=40, t=50, b=30),
     )
-    return fig
+    return apply_plotly_theme(fig, theme)
 
 
 def plot_selection_scores(
@@ -96,7 +97,7 @@ def plot_selection_scores(
         height=max(340, 32 * len(plot_df) + 120),
         margin=dict(l=20, r=80, t=50, b=30),
     )
-    return fig
+    return apply_plotly_theme(fig, theme)
 
 
 def plot_rfecv_curve(cv_scores: List[float], theme: str = "dark") -> go.Figure:
@@ -122,7 +123,7 @@ def plot_rfecv_curve(cv_scores: List[float], theme: str = "dark") -> go.Figure:
         height=340,
         margin=dict(l=20, r=20, t=50, b=30),
     )
-    return fig
+    return apply_plotly_theme(fig, theme)
 
 
 def plot_subset_comparison(
@@ -171,4 +172,4 @@ def plot_subset_comparison(
     )
     fig.update_yaxes(title_text=primary_metric, row=1, col=1)
     fig.update_yaxes(title_text="Features", row=1, col=2)
-    return fig
+    return apply_plotly_theme(fig, theme)

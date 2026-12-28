@@ -100,6 +100,7 @@ def _render_comparison_tabs(res: PreprocessingResult, theme: str) -> None:
                 theme=theme,
             ),
             width="stretch",
+            key="prep_chart_missing",
         )
 
         col_map = pd.DataFrame(
@@ -131,7 +132,7 @@ def _render_comparison_tabs(res: PreprocessingResult, theme: str) -> None:
                     scaler_label=SCALER_LABELS[res.config.scaler],
                     theme=theme,
                 )
-                st.plotly_chart(fig, width="stretch")
+                st.plotly_chart(fig, width="stretch", key="prep_chart_before_after")
 
                 before_s = pd.to_numeric(res.X_train_raw[sel_num], errors="coerce")
                 after_s = pd.to_numeric(res.X_train_transformed[sel_num], errors="coerce")
@@ -203,7 +204,7 @@ def _render_comparison_tabs(res: PreprocessingResult, theme: str) -> None:
         else:
             fig_out = plot_outlier_counts(res.outlier_summary, theme=theme)
             if fig_out is not None:
-                st.plotly_chart(fig_out, width="stretch")
+                st.plotly_chart(fig_out, width="stretch", key="prep_chart_outliers")
             st.dataframe(res.outlier_summary, width="stretch", hide_index=True)
 
     with tab_split:
@@ -214,7 +215,7 @@ def _render_comparison_tabs(res: PreprocessingResult, theme: str) -> None:
         s4.metric("Stratified", "Yes" if res.stratified_applied else "No")
 
         if res.class_balance_df is not None:
-            st.plotly_chart(plot_split_class_balance(res.class_balance_df, theme=theme), width="stretch")
+            st.plotly_chart(plot_split_class_balance(res.class_balance_df, theme=theme), width="stretch", key="prep_chart_split_balance")
             st.dataframe(res.class_balance_df, width="stretch", hide_index=True)
         elif res.inferred_task == "regression" and res.y_train is not None and res.y_test is not None:
             reg_comp = pd.DataFrame(
@@ -233,7 +234,7 @@ def render() -> None:
     render_page_header(
         title="Data Preprocessing Center",
         subtitle="Build a leakage-free Scikit-learn Pipeline & ColumnTransformer fitted strictly on training data.",
-        badge="Phase 2 Ready",
+        badge="Data & Features",
     )
 
     ds = st.session_state.get("dataset")

@@ -17,6 +17,8 @@ from core.feature_analyzer import detect_column_type
 from core.model_factory import CLASSIFICATION_REGISTRY, build_classifier
 from core.preprocessing import PreprocessingConfig, build_preprocessor
 from utils.constants import PALETTES, RANDOM_STATE
+from utils.helpers import infer_task_type
+from utils.theme import apply_plotly_theme
 
 
 def _template(theme: str) -> str:
@@ -61,7 +63,7 @@ def plot_confusion_matrix(
         height=max(360, 56 * len(class_labels) + 180),
         margin=dict(l=20, r=20, t=50, b=20),
     )
-    return fig
+    return apply_plotly_theme(fig, theme)
 
 
 def plot_roc_curves(roc_curves: List[CurveEntry], overall_auc: Optional[float], theme: str = "dark") -> go.Figure:
@@ -96,7 +98,7 @@ def plot_roc_curves(roc_curves: List[CurveEntry], overall_auc: Optional[float], 
         margin=dict(l=20, r=20, t=50, b=30),
         legend=dict(orientation="h", yanchor="top", y=-0.2),
     )
-    return fig
+    return apply_plotly_theme(fig, theme)
 
 
 def plot_precision_recall_curves(pr_curves: List[CurveEntry], theme: str = "dark") -> go.Figure:
@@ -121,7 +123,7 @@ def plot_precision_recall_curves(pr_curves: List[CurveEntry], theme: str = "dark
         margin=dict(l=20, r=20, t=50, b=30),
         legend=dict(orientation="h", yanchor="top", y=-0.2),
     )
-    return fig
+    return apply_plotly_theme(fig, theme)
 
 
 def build_decision_boundary_figure(
@@ -155,6 +157,12 @@ def build_decision_boundary_figure(
     if len(work_df) < 10:
         raise ValueError("At least 10 rows are required to visualize a decision boundary.")
 
+    if infer_task_type(work_df[target_col]) == "regression":
+        raise ValueError(
+            f"Target column '{target_col}' appears to be continuous/regression. "
+            "Decision boundary plots require a discrete classification target."
+        )
+
     le = LabelEncoder()
     y_enc = le.fit_transform(work_df[target_col].astype(str))
     class_labels = [str(c) for c in le.classes_]
@@ -178,7 +186,11 @@ def build_decision_boundary_figure(
 
     vc = pd.Series(y_enc).value_counts()
     n_test = int(np.ceil(len(work_df) * eff_cfg.test_size))
-    stratify_arg = y_enc if (eff_cfg.stratify and int(vc.min()) >= 2 and n_test >= n_classes) else None
+    stratify_arg = (
+        y_enc
+        if (eff_cfg.stratify and int(vc.min()) >= 2 and n_test >= n_classes and (len(work_df) - n_test) >= n_classes)
+        else None
+    )
 
     if mode == "two_features":
         if not x_feature or not y_feature or x_feature == y_feature:
@@ -252,11 +264,15 @@ def build_decision_boundary_figure(
     x_pad = max((x_max - x_min) * 0.12, 0.5)
     y_pad = max((y_max - y_min) * 0.12, 0.5)
 
+    x_low = max(0.0, x_min - x_pad) if meta.requires_non_negative else (x_min - x_pad)
+    x_high = x_max + x_pad
+    y_low = max(0.0, y_min - y_pad) if meta.requires_non_negative else (y_min - y_pad)
+    y_high = y_max + y_pad
+
     res = max(60, min(220, int(grid_resolution)))
-    xx, yy = np.meshgrid(
-        np.linspace(x_min - x_pad, x_max + x_pad, res),
-        np.linspace(y_min - y_pad, y_max + y_pad, res),
-    )
+    x_axis_vals = np.linspace(x_low, x_high, res)
+    y_axis_vals = np.linspace(y_low, y_high, res)
+    xx, yy = np.meshgrid(x_axis_vals, y_axis_vals)
     grid_pts = np.c_[xx.ravel(), yy.ravel()]
     Z = clf.predict(grid_pts).reshape(xx.shape)
 
@@ -273,14 +289,14 @@ def build_decision_boundary_figure(
     fig = go.Figure()
     fig.add_trace(
         go.Contour(
-            x=np.linspace(x_min - x_pad, x_max + x_pad, res),
-            y=np.linspace(y_min - y_pad, y_max + y_pad, res),
+            x=x_axis_vals,
+            y=y_axis_vals,
             z=Z,
             showscale=False,
             opacity=0.28,
             colorscale=colorscale,
             contours=dict(coloring="fill", showlines=True),
-            line=dict(color="rgba(255,255,255,0.45)", width=1.2),
+            line=dict(color="rgba(15,23,42,0.35)" if theme == "light" else "rgba(255,255,255,0.45)", width=1.2),
             hoverinfo="skip",
         )
     )
@@ -307,7 +323,7 @@ def build_decision_boundary_figure(
                     y=X_te_2d[te_mask, 1],
                     mode="markers",
                     name=f"{cls_name} (test ok)",
-                    marker=dict(color=c, size=9, symbol="diamond", line=dict(width=1.2, color="#ffffff")),
+                    marker=dict(color=c, size=9, symbol="diamond", line=dict(width=1.2, color="#0f172a" if theme == "light" else "#ffffff")),
                 )
             )
 
@@ -340,4 +356,4 @@ def build_decision_boundary_figure(
         "n_test": len(y_test),
         "note": explained_note,
     }
-    return fig, info
+    return apply_plotly_theme(fig, theme), info
